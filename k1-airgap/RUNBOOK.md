@@ -170,3 +170,7 @@ kubectl apply -f k1-airgap/addons/sample-app.yaml
 ## 5. 변수로 바꿀 수 있는 것 (env.sh)
 `K8S_VERSION`, `HARBOR_HOST`, `HARBOR_IP`, `CP_IP`, `W1_IP`, `W2_IP`, `METALLB_POOL`, `POD_CIDR`, `SERVICE_CIDR`, `BUNDLE_DIR`, `WITH_OBS`.
 예: `K8S_VERSION=v1.34.2 HARBOR_HOST=registry.corp.local bash nodes/20-kubeadm-init.sh`. 단 `addons/*-values.yaml` 의 하드코딩된 `harbor.local`·태그는 함께 수정해야 한다.
+
+## 부록: 관측 스택 설치 시 주의
+- Grafana 관리자 비밀번호는 파일에 없다: `helm upgrade --install ... --set grafana.adminPassword="$GRAFANA_PW"`.
+- `#obs` 이미지는 `WITH_OBS=1`로 번들링하며, Harbor 경로는 `prometheus/…`, `grafana/…`, `prometheus-operator/…`, `kube-state-metrics/…` (kube-prometheus-stack `global.imageRegistry: harbor.local`과 일치). 이 프로젝트들을 Harbor에 먼저 생성해야 한다.

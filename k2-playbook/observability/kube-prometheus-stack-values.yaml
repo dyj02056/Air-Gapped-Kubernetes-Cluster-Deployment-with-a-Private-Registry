@@ -1,6 +1,6 @@
 # helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
 #   -n monitoring --create-namespace -f kube-prometheus-stack-values.yaml
-# 폐쇄망: 모든 이미지는 Harbor(harbor.local) 미러에서 가져온다. (경로는 반입한 이미지에 맞게 조정)
+# 폐쇄망: global.imageRegistry 는 레지스트리만 harbor.local 로 바꾸고 repo 경로(prometheus/prometheus 등)는 유지한다. bundle/images.txt #obs 대상 경로와 일치.
 global:
   imageRegistry: harbor.local
 
@@ -39,7 +39,7 @@ alertmanager:
         memory: 64Mi
 
 grafana:
-  adminPassword: change-me-on-install   # 설치 시 변경
+  # adminPassword 는 파일에 두지 않는다: 설치 시 --set grafana.adminPassword=$GRAFANA_PW
   persistence:
     enabled: false
   additionalDataSources:
