@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" font-family="Segoe UI, Malgun Gothic, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+<rect width="900" height="230" fill="#f8fafc"/>
+<text x="450" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">공통 진단 순서 (모든 장애 10종 공통)</text>
+<g font-size="13" text-anchor="middle"><rect x="20" y="60" width="150" height="80" rx="10" fill="#326ce5"/><text x="95" y="95" fill="#fff" font-weight="700">1 상태 확인</text><text x="95" y="116" fill="#dbeafe" font-size="11">kubectl get pods -A</text>
+<rect x="195" y="60" width="150" height="80" rx="10" fill="#0ea5a4"/><text x="270" y="95" fill="#fff" font-weight="700">2 describe</text><text x="270" y="116" fill="#ccfbf1" font-size="11">Events 읽기</text>
+<rect x="370" y="60" width="150" height="80" rx="10" fill="#10b981"/><text x="445" y="95" fill="#fff" font-weight="700">3 로그</text><text x="445" y="116" fill="#d1fae5" font-size="11">logs --previous / Loki</text>
+<rect x="545" y="60" width="150" height="80" rx="10" fill="#f59e0b"/><text x="620" y="95" font-weight="700">4 리소스</text><text x="620" y="116" font-size="11">top · PromQL</text>
+<rect x="720" y="60" width="160" height="80" rx="10" fill="#ef4444"/><text x="800" y="95" fill="#fff" font-weight="700">5 노드·네트워크</text><text x="800" y="116" fill="#fee2e2" font-size="11">kubelet · CNI · DNS</text></g>
+<path d="M170 100h25M345 100h25M520 100h25M695 100h25" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="450" y="185" text-anchor="middle" font-size="13" fill="#475569">증상(STATUS)으로 시나리오를 고른 뒤, 위 순서를 따라 원인 → 해결 → 예방 → 알림 규칙으로 마무리</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" font-family="Segoe UI, Malgun Gothic, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+<rect width="900" height="250" fill="#f8fafc"/>
+<rect x="10" y="10" width="270" height="230" rx="12" fill="#e0f2fe"/><text x="145" y="34" text-anchor="middle" font-weight="700" fill="#075985">① 인터넷 구간</text>
+<rect x="290" y="10" width="140" height="230" rx="12" fill="#fef3c7"/><text x="360" y="34" text-anchor="middle" font-weight="700" fill="#92400e">② 반입 매체</text>
+<rect x="440" y="10" width="450" height="230" rx="12" fill="#d1fae5"/><text x="665" y="34" text-anchor="middle" font-weight="700" fill="#065f46">③ 폐쇄망 구간</text>
+<g font-size="12"><rect x="25" y="55" width="240" height="40" rx="8" fill="#fff"/><text x="145" y="80" text-anchor="middle">images.txt 확정 (태그 고정)</text>
+<rect x="25" y="110" width="240" height="40" rx="8" fill="#fff"/><text x="145" y="135" text-anchor="middle">docker pull → save → tar</text>
+<rect x="25" y="165" width="240" height="40" rx="8" fill="#fff"/><text x="145" y="190" text-anchor="middle">SHA256SUMS 생성</text>
+<rect x="305" y="100" width="110" height="60" rx="8" fill="#fff"/><text x="360" y="128" text-anchor="middle">USB / 전송장치</text><text x="360" y="146" text-anchor="middle" fill="#92400e">보안검사·대장</text>
+<rect x="455" y="55" width="200" height="40" rx="8" fill="#fff"/><text x="555" y="80" text-anchor="middle">sha256 검증</text>
+<rect x="455" y="110" width="200" height="40" rx="8" fill="#fff"/><text x="555" y="135" text-anchor="middle">load → Harbor push</text>
+<rect x="455" y="165" width="200" height="40" rx="8" fill="#fff"/><text x="555" y="190" text-anchor="middle">kubeadm init / join</text>
+<rect x="690" y="110" width="185" height="40" rx="8" fill="#fff"/><text x="782" y="135" text-anchor="middle">MetalLB · Ingress</text></g>
+<path d="M265 130h40M415 130h40M655 130h35" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+</svg>

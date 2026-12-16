@@ -1,0 +1,50 @@
+# 반입 이미지 목록.  형식:  <원본 ref>  <Harbor 내 경로(프로젝트/이름:태그)>
+# @VAR@ 는 env.sh 의 버전 변수로 치환된다 (env.sh 의 render_images).
+# 최종 푸시 위치 = ${HARBOR_HOST}/<두 번째 열>.   Harbor 프로젝트는 첫 경로 요소(k8s, calico, ...).
+# "#obs " 로 시작하는 줄은 WITH_OBS=1 일 때만 활성화(관측성 선택 번들).
+# 버전은 외부망에서 확인: kubeadm config images list / helm template | grep image:
+
+# --- Kubernetes control-plane (kubeadm imageRepository = harbor.local/k8s) ---
+registry.k8s.io/kube-apiserver:@K8S_VERSION@            k8s/kube-apiserver:@K8S_VERSION@
+registry.k8s.io/kube-controller-manager:@K8S_VERSION@   k8s/kube-controller-manager:@K8S_VERSION@
+registry.k8s.io/kube-scheduler:@K8S_VERSION@            k8s/kube-scheduler:@K8S_VERSION@
+registry.k8s.io/kube-proxy:@K8S_VERSION@                k8s/kube-proxy:@K8S_VERSION@
+registry.k8s.io/etcd:@ETCD_VERSION@                     k8s/etcd:@ETCD_VERSION@
+registry.k8s.io/coredns/coredns:@COREDNS_VERSION@       k8s/coredns/coredns:@COREDNS_VERSION@
+registry.k8s.io/pause:@PAUSE_VERSION@                   k8s/pause:@PAUSE_VERSION@
+
+# --- CNI: Calico ---
+docker.io/calico/cni:@CALICO_VERSION@                   calico/cni:@CALICO_VERSION@
+docker.io/calico/node:@CALICO_VERSION@                  calico/node:@CALICO_VERSION@
+docker.io/calico/kube-controllers:@CALICO_VERSION@      calico/kube-controllers:@CALICO_VERSION@
+
+# --- MetalLB (L2 전용: speaker.frr.enabled=false 로 설치하므로 frr 이미지 불필요) ---
+quay.io/metallb/controller:@METALLB_VERSION@            metallb/controller:@METALLB_VERSION@
+quay.io/metallb/speaker:@METALLB_VERSION@               metallb/speaker:@METALLB_VERSION@
+
+# --- ingress-nginx (admissionWebhooks 비활성 => kube-webhook-certgen 불필요) ---
+registry.k8s.io/ingress-nginx/controller:@INGRESS_NGINX_VERSION@   k8s/ingress-nginx/controller:@INGRESS_NGINX_VERSION@
+
+# --- Harbor 구성요소 (클러스터 내 Helm 설치 대안 경로용. 기본 경로는 docker-compose 설치본) ---
+docker.io/goharbor/harbor-core:@HARBOR_VERSION@         goharbor/harbor-core:@HARBOR_VERSION@
+docker.io/goharbor/harbor-portal:@HARBOR_VERSION@       goharbor/harbor-portal:@HARBOR_VERSION@
+docker.io/goharbor/harbor-jobservice:@HARBOR_VERSION@   goharbor/harbor-jobservice:@HARBOR_VERSION@
+docker.io/goharbor/harbor-registryctl:@HARBOR_VERSION@  goharbor/harbor-registryctl:@HARBOR_VERSION@
+docker.io/goharbor/registry-photon:@HARBOR_VERSION@     goharbor/registry-photon:@HARBOR_VERSION@
+docker.io/goharbor/harbor-db:@HARBOR_VERSION@           goharbor/harbor-db:@HARBOR_VERSION@
+docker.io/goharbor/redis-photon:@HARBOR_VERSION@        goharbor/redis-photon:@HARBOR_VERSION@
+docker.io/goharbor/nginx-photon:@HARBOR_VERSION@        goharbor/nginx-photon:@HARBOR_VERSION@
+docker.io/goharbor/harbor-exporter:@HARBOR_VERSION@     goharbor/harbor-exporter:@HARBOR_VERSION@
+
+# --- 샘플 앱 ---
+docker.io/library/nginx:@NGINX_SAMPLE_VERSION@          library/nginx:@NGINX_SAMPLE_VERSION@
+
+# --- 관측성 (선택; K-2 observability 값과 버전을 맞출 것) ---
+#obs quay.io/prometheus/prometheus:v3.5.0                        monitoring/prometheus:v3.5.0
+#obs quay.io/prometheus/alertmanager:v0.28.1                     monitoring/alertmanager:v0.28.1
+#obs quay.io/prometheus/node-exporter:v1.9.1                     monitoring/node-exporter:v1.9.1
+#obs quay.io/prometheus-operator/prometheus-operator:v0.85.0     monitoring/prometheus-operator:v0.85.0
+#obs quay.io/prometheus-operator/prometheus-config-reloader:v0.85.0 monitoring/prometheus-config-reloader:v0.85.0
+#obs registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.16.0 monitoring/kube-state-metrics:v2.16.0
+#obs docker.io/grafana/grafana:12.1.1                            monitoring/grafana:12.1.1
+#obs docker.io/grafana/loki:3.5.3                                monitoring/loki:3.5.3
