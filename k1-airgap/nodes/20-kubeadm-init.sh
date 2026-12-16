@@ -9,14 +9,15 @@ command -v envsubst >/dev/null || { echo "envsubst(gettext) 필요: pkgs/ 에 �
 mkdir -p "$OUT_DIR"
 
 CFG="$OUT_DIR/kubeadm-config.rendered.yaml"
-envsubst < "$HERE/kubeadm-config.yaml" > "$CFG"
+envsubst '$CLUSTER_NAME $K8S_VERSION $K8S_IMAGE_REPO $CONTROL_PLANE_ENDPOINT $POD_CIDR $SERVICE_CIDR $CP_IP' < "$HERE/kubeadm-config.yaml" > "$CFG"
 echo "렌더링: $CFG"; grep -E 'imageRepository|kubernetesVersion|podSubnet|advertiseAddress' "$CFG"
 
 echo "== 1/5 이미지 사전 pull (Harbor 에서) =="
 kubeadm config images pull --config "$CFG"
 
 echo "== 2/5 kubeadm init =="
-kubeadm init --config "$CFG" --upload-certs | tee "$OUT_DIR/kubeadm-init.log"
+umask 077
+kubeadm init --config "$CFG" | tee "$OUT_DIR/kubeadm-init.log"
 
 echo "== 3/5 kubeconfig =="
 mkdir -p "$HOME/.kube"

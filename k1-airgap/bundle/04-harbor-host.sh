@@ -8,6 +8,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../env.sh"
 need_root
 : "${HARBOR_PASSWORD:?HARBOR_PASSWORD 를 export 하세요}"
+case "$HARBOR_PASSWORD" in *[!A-Za-z0-9._@%+-]*) echo "HARBOR_PASSWORD 는 [A-Za-z0-9._@%+-] 만 허용(sed 치환 보호)"; exit 1;; esac
 
 INST_TGZ="${INST_TGZ:-${BUNDLE_DIR}/files/harbor-offline-installer-${HARBOR_VERSION}.tgz}"
 DEST="${HARBOR_INSTALL_DIR:-/opt/harbor}"

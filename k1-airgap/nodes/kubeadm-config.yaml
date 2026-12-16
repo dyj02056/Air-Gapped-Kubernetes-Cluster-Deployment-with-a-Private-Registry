@@ -14,8 +14,10 @@ kind: ClusterConfiguration
 clusterName: "${CLUSTER_NAME}"
 kubernetesVersion: "${K8S_VERSION}"
 # 핵심: 모든 컨트롤플레인 이미지를 사설 레지스트리에서 받는다.
-#   -> harbor.local/k8s/kube-apiserver, .../etcd, .../coredns/coredns, .../pause
+#   -> harbor.local/k8s/kube-apiserver, .../etcd, .../coredns/coredns(dns.imageRepository 로 지정), .../pause
 imageRepository: "${K8S_IMAGE_REPO}"
+dns:
+  imageRepository: "${K8S_IMAGE_REPO}/coredns"
 controlPlaneEndpoint: "${CONTROL_PLANE_ENDPOINT}"
 networking:
   podSubnet: "${POD_CIDR}"
