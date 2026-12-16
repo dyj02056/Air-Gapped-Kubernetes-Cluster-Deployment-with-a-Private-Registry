@@ -72,7 +72,7 @@ npm run e2e        # Playwright (build 후, 로컬 Chrome 필요)
 
 - 이 저장소의 스크립트·매니페스트는 **문법·구조 검증**(bash -n, YAML 파싱, 인터넷 의존 금지 검사)만 자동화돼 있고, **실제 3노드 클러스터·Harbor·장애 재현은 실행해 보지 않았습니다.** 현장 적용 전 테스트 환경에서 RUNBOOK 체크포인트로 확인하세요. 상세: [docs/05-test-report.md](docs/05-test-report.md)
 - 버전(K8s/Calico/MetalLB/ingress-nginx/Harbor)은 `k1-airgap/env.sh` 기본값이며 반입 전 외부망에서 재확인이 필요합니다.
-- 배포(Vercel)는 하지 않았습니다. 정적 사이트(`web/out`)는 Vercel 또는 사내 웹서버에 그대로 올릴 수 있습니다.
+- 배포: https://k8s-airgap-playbook.vercel.app (Vercel, 정적 사이트).
 
 ## 문서
 

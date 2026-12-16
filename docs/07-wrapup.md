@@ -12,4 +12,4 @@
 2. 보안 MEDIUM 잔여: `--nogpgcheck`/서명 미검증, 비밀번호가 프로세스 인자에 노출, ingress admission webhook 비활성.
 3. 이미지 버전을 외부망에서 `kubeadm config images list`로 재확인, 이미지 태그 하드코딩(harbor/ingress values)을 env.sh와 동기화.
 4. 교육용 슬라이드·영상 등 추가 자료는 범위 밖.
-5. Vercel 배포: 허용되지 않아 수행하지 않음. `cd web && npm run build` 결과(`web/out`)를 배포하면 됨.
+5. Vercel 배포 완료(2026-12-16, 사용자 승인): https://k8s-airgap-playbook.vercel.app (팀 jsw7, `web/out` 정적 업로드). 6개 경로 HTTP 200 확인.
