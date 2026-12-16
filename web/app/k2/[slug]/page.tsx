@@ -17,7 +17,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
   const idx = list.indexOf(s);
   const prev = list[idx - 1], next = list[idx + 1];
   return (
-    <article className="space-y-8">
+    <article className="min-w-0 space-y-8">
       <header>
         <div className="flex flex-wrap items-center gap-2"><span className="text-3xl font-black text-brand">#{s.id}</span><SeverityBadge severity={s.severity} /><Pill>{s.category}</Pill><Pill>{s.status}</Pill></div>
         <h1 className="mt-2 text-3xl font-extrabold">{s.title}</h1>
@@ -32,15 +32,15 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
           </li>))}</ol></section>
       <section className="rounded-xl border border-line bg-card p-4"><h2 className="mb-1 text-xl font-bold">3. 원인</h2><p>{s.rootCause}</p></section>
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-line bg-card p-4"><h2 className="mb-1 text-xl font-bold">4. 해결</h2><ul className="list-disc pl-5">{s.fix.map((f, i) => <li key={i}>{f}</li>)}</ul></div>
-        <div className="rounded-xl border border-line bg-card p-4"><h2 className="mb-1 text-xl font-bold">5. 예방</h2><ul className="list-disc pl-5">{s.prevent.map((f, i) => <li key={i}>{f}</li>)}</ul></div>
+        <div className="min-w-0 rounded-xl border border-line bg-card p-4"><h2 className="mb-1 text-xl font-bold">4. 해결</h2><ul className="list-disc pl-5">{s.fix.map((f, i) => <li key={i}>{f}</li>)}</ul></div>
+        <div className="min-w-0 rounded-xl border border-line bg-card p-4"><h2 className="mb-1 text-xl font-bold">5. 예방</h2><ul className="list-disc pl-5">{s.prevent.map((f, i) => <li key={i}>{f}</li>)}</ul></div>
       </section>
       <section><h2 className="mb-2 text-xl font-bold">6. 관측</h2>
         <Code label={`Alertmanager 알림: ${s.alert.name}`}>{s.alert.expr}</Code>
         <Code label="Loki LogQL">{s.lokiQuery}</Code></section>
       <section className="grid gap-4 md:grid-cols-2">
-        <div><h2 className="mb-1 font-bold">broken.yaml</h2><Code>{readManifest(dir, 'broken.yaml')}</Code></div>
-        <div><h2 className="mb-1 font-bold">fixed.yaml</h2><Code>{readManifest(dir, 'fixed.yaml')}</Code></div>
+        <div className="min-w-0"><h2 className="mb-1 font-bold">broken.yaml</h2><Code>{readManifest(dir, 'broken.yaml')}</Code></div>
+        <div className="min-w-0"><h2 className="mb-1 font-bold">fixed.yaml</h2><Code>{readManifest(dir, 'fixed.yaml')}</Code></div>
       </section>
       <nav className="flex justify-between text-sm" aria-label="시나리오 이동">
         {prev ? <Link href={`/k2/${prev.slug}/`} className="text-brand">← {prev.title}</Link> : <span />}

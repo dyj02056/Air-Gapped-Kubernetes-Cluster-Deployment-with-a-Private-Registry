@@ -4,6 +4,7 @@
 @media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --card:#131a2e; --ink:#e6ebf5; --mute:#a3afc7; --line:#25304b; --brand:#7aa2ff; --code:#060a14; } }
 @theme inline { --color-bg:var(--bg); --color-card:var(--card); --color-ink:var(--ink); --color-mute:var(--mute); --color-line:var(--line); --color-brand:var(--brand); --color-code:var(--code); }
 body { background:var(--bg); color:var(--ink); font-family: system-ui, "Pretendard", "Malgun Gothic", sans-serif; line-height:1.6; }
-pre { overflow-x:auto; }
+pre { overflow-x:auto; max-width:100%; }
+main { overflow-wrap:anywhere; }
 :focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
 @media print { header, .no-print { display:none !important; } body { background:#fff; color:#000; } .print-break { break-before:page; } }
