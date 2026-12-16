@@ -1,23 +1,22 @@
-import Link from 'next/link';
 import { loadScenarios } from '@/lib/scenarios';
-import { SeverityBadge, Pill } from '@/components/Badge';
+import ScenarioGrid from '@/components/ScenarioGrid';
+import PodLifecycle from '@/components/PodLifecycle';
+import StatBars from '@/components/StatBars';
+import { countBy, CATEGORY_STYLE, SEVERITY_COLOR } from '@/lib/visual';
 export const metadata = { title: 'K-2 장애 10종 | AirGap K8s' };
 export default function K2() {
   const list = loadScenarios();
+  const cat = countBy(list, (s) => s.category);
+  const sev = countBy(list, (s) => s.severity);
   return (
-    <div className="space-y-6">
-      <header><h1 className="text-3xl font-extrabold">K-2 장애 10종 트러블슈팅 플레이북</h1>
-        <p className="text-mute">공통 진단 순서: <b>상태 확인 → describe/events → 로그(--previous) → 리소스(top) → 노드</b></p></header>
+    <div className="space-y-8">
+      <h1 className="text-3xl font-extrabold">K-2 장애 10종</h1>
+      <section aria-label="요청 경로"><h2 className="mb-2 font-bold">장애는 이 7단계 어딘가에서 난다</h2><div className="rounded-xl border border-line bg-card p-3"><PodLifecycle /></div></section>
       <div className="grid gap-4 md:grid-cols-2">
-        {list.map((s) => (
-          <Link key={s.id} href={`/k2/${s.slug}/`} className="block rounded-xl border border-line bg-card p-5 hover:border-brand">
-            <div className="flex items-center justify-between"><span className="text-2xl font-black text-brand">#{s.id}</span><SeverityBadge severity={s.severity} /></div>
-            <h2 className="mt-1 text-lg font-bold">{s.title}</h2>
-            <p className="my-2 text-sm text-mute">{s.symptom}</p>
-            <div className="flex gap-2"><Pill>{s.category}</Pill><Pill>{s.status}</Pill></div>
-          </Link>
-        ))}
+        <StatBars title="분류별" items={Object.entries(cat).map(([k, v]) => ({ label: `${CATEGORY_STYLE[k as keyof typeof CATEGORY_STYLE].icon} ${k}`, value: v, color: CATEGORY_STYLE[k as keyof typeof CATEGORY_STYLE].color }))} />
+        <StatBars title="심각도별" items={(['high', 'medium', 'low'] as const).filter((k) => sev[k]).map((k) => ({ label: { high: '높음', medium: '중간', low: '낮음' }[k], value: sev[k], color: SEVERITY_COLOR[k] }))} />
       </div>
+      <ScenarioGrid scenarios={list} />
     </div>
   );
 }

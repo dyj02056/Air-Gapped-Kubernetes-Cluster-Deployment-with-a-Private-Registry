@@ -4,6 +4,10 @@
 
 ![대시보드 홈](docs/images/dashboard-home.png)
 
+| K-1 구축 | K-2 장애 10종 |
+|---|---|
+| ![K-1](docs/images/dashboard-k1.png) | ![K-2](docs/images/dashboard-k2.png) |
+
 ## 한눈에 보기
 
 | | K-1 구축형 | K-2 장애형 |
@@ -51,7 +55,7 @@
 
 각 시나리오 폴더(`k2-playbook/scenarios/NN-slug/`)에 `scenario.json`(증상·진단 순서·원인·해결·예방·알림·LogQL), `broken.yaml`(재현), `fixed.yaml`(해결)이 있습니다. 관측 설정은 `k2-playbook/observability/`, 교육 진행안은 [k2-playbook/TRAINING.md](k2-playbook/TRAINING.md).
 
-| 시나리오 상세 | 증상별 진단 |
+| 시나리오 상세 (7단계 장애 위치 + 진단 타임라인) | 증상별 진단 |
 |---|---|
 | ![상세](docs/images/dashboard-detail.png) | ![진단](docs/images/dashboard-triage.png) |
 
@@ -61,7 +65,7 @@
 cd web
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 단위 테스트 (29)
+npm test           # 단위 테스트 (35)
 npm run build      # 정적 export → web/out
 npm run e2e        # Playwright (build 후, 로컬 Chrome 필요)
 ```

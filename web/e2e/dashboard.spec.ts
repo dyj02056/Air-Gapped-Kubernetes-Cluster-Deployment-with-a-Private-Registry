@@ -5,13 +5,13 @@ test('home shows 10 scenarios and navigates to detail', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('폐쇄망');
   await expect(page.locator('a[href^="/k2/"][href$="/"]').filter({ hasText: '#' })).toHaveCount(10);
   await page.locator('a[href="/k2/crashloopbackoff/"]').first().click();
-  await expect(page.getByRole('heading', { name: '2. 진단 순서' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /진단 \d단계/ })).toBeVisible();
 });
 
 test('triage: choosing a status reveals diagnose steps', async ({ page }) => {
   await page.goto('/triage/');
   await page.getByRole('button', { name: 'CrashLoopBackOff' }).click();
-  await expect(page.getByText('상세 보기')).toBeVisible();
+  await expect(page.getByText('상세 →')).toBeVisible();
 });
 
 test('k1 page shows import flow with 7 steps', async ({ page }) => {
