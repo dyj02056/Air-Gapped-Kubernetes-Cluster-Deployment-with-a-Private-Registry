@@ -1,0 +1,26 @@
+# K-2 02 imagepullbackoff (fixed)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pull-demo
+  namespace: k2-lab
+  labels:
+    app: pull-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pull-demo
+  template:
+    metadata:
+      labels:
+        app: pull-demo
+    spec:
+      containers:
+        - name: web
+          image: harbor.local/library/nginx:1.27

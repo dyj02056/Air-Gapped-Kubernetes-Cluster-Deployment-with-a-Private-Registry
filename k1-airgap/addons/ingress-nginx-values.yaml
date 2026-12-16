@@ -1,0 +1,21 @@
+# helm install ingress-nginx $BUNDLE_DIR/charts/ingress-nginx-<ver>.tgz -n ingress-nginx --create-namespace -f ingress-nginx-values.yaml
+# 이미지는 모두 harbor.local 에서. 태그는 env.sh 의 INGRESS_NGINX_VERSION 과 일치시킬 것.
+controller:
+  image:
+    registry: harbor.local
+    image: k8s/ingress-nginx/controller
+    tag: "v1.13.2"
+    digest: ""            # 차트 기본 digest 는 upstream 이미지용이므로 비운다
+    digestChroot: ""
+  # admission webhook 의 kube-webhook-certgen 이미지 반입을 생략 (단순화)
+  admissionWebhooks:
+    enabled: false
+  service:
+    type: LoadBalancer    # MetalLB 가 EXTERNAL-IP 할당
+    externalTrafficPolicy: Cluster
+  ingressClassResource:
+    name: nginx
+    default: true
+  replicaCount: 2
+  config:
+    proxy-body-size: "0"  # Harbor 이미지 push 용 (Ingress 경유 시)

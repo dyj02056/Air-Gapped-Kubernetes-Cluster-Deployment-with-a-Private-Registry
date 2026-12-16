@@ -1,0 +1,33 @@
+# K-2 07 createcontainerconfigerror (broken)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-demo
+  namespace: k2-lab
+  labels:
+    app: config-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-demo
+  template:
+    metadata:
+      labels:
+        app: config-demo
+    spec:
+      containers:
+        - name: app
+          image: harbor.local/library/busybox:1.36
+          command: ["sh", "-c", "echo \"mode=$APP_MODE\"; sleep 3600"]
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: mode

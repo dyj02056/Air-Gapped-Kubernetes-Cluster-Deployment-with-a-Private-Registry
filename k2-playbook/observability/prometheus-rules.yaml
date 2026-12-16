@@ -1,0 +1,102 @@
+# 시나리오별 알림 규칙 (kube-prometheus-stack의 Prometheus Operator가 로드)
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: k2-playbook-rules
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: k2-playbook
+      rules:
+        - alert: K2CrashLoopBackOff
+          expr: "kube_pod_container_status_waiting_reason{namespace=\"k2-lab\",reason=\"CrashLoopBackOff\"} == 1"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "01"
+          annotations:
+            summary: "CrashLoopBackOff: 컨테이너가 반복해서 종료됨"
+            description: "컨테이너가 CrashLoopBackOff 상태입니다. kubectl logs --previous 로 원인을 확인하세요."
+        - alert: K2ImagePullBackOff
+          expr: "kube_pod_container_status_waiting_reason{namespace=\"k2-lab\",reason=~\"ImagePullBackOff|ErrImagePull\"} == 1"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "02"
+          annotations:
+            summary: "ImagePullBackOff: 이미지를 가져오지 못함"
+            description: "이미지 pull 실패 상태입니다. 이미지 태그와 Harbor 반입 여부를 확인하세요."
+        - alert: K2OOMKilled
+          expr: "kube_pod_container_status_last_terminated_reason{namespace=\"k2-lab\",reason=\"OOMKilled\"} == 1"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "03"
+          annotations:
+            summary: "OOMKilled: 메모리 한도 초과로 강제 종료"
+            description: "컨테이너가 OOMKilled로 종료되었습니다. 메모리 limit과 실사용량을 점검하세요."
+        - alert: K2PodUnschedulable
+          expr: "kube_pod_status_unschedulable{namespace=\"k2-lab\"} == 1"
+          for: 2m
+          labels:
+            severity: warning
+            scenario: "04"
+          annotations:
+            summary: "Pending: 클러스터 자원 부족으로 스케줄 불가"
+            description: "Pod가 스케줄되지 못하고 있습니다. FailedScheduling 이벤트와 노드 자원을 확인하세요."
+        - alert: K2PVCPending
+          expr: "kube_persistentvolumeclaim_status_phase{namespace=\"k2-lab\",phase=\"Pending\"} == 1"
+          for: 2m
+          labels:
+            severity: warning
+            scenario: "05"
+          annotations:
+            summary: "Pending: PVC 미바인딩(PV/StorageClass 오류)"
+            description: "PVC가 Pending 상태입니다. StorageClass와 PV 존재 여부를 확인하세요."
+        - alert: K2NodeNotReady
+          expr: "kube_node_status_condition{condition=\"Ready\",status=\"true\"} == 0"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "06"
+          annotations:
+            summary: "Node NotReady: kubelet 중단으로 노드 이상"
+            description: "노드가 NotReady 상태입니다. kubelet과 컨테이너 런타임 상태를 확인하세요."
+        - alert: K2CreateContainerConfigError
+          expr: "kube_pod_container_status_waiting_reason{namespace=\"k2-lab\",reason=\"CreateContainerConfigError\"} == 1"
+          for: 2m
+          labels:
+            severity: warning
+            scenario: "07"
+          annotations:
+            summary: "CreateContainerConfigError: ConfigMap/Secret 누락"
+            description: "컨테이너 설정 오류입니다. 참조하는 ConfigMap/Secret 존재 여부를 확인하세요."
+        - alert: K2NoReadyReplicas
+          expr: "kube_deployment_status_replicas_ready{namespace=\"k2-lab\"} == 0 and kube_deployment_spec_replicas{namespace=\"k2-lab\"} > 0"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "08"
+          annotations:
+            summary: "Readiness 실패: Service 엔드포인트 없음"
+            description: "Ready 상태의 레플리카가 없습니다. Readiness 프로브와 엔드포인트를 확인하세요."
+        - alert: K2Ingress5xx
+          expr: "sum by (ingress, exported_namespace) (rate(nginx_ingress_controller_requests{exported_namespace=\"k2-lab\",status=~\"502|503\"}[5m])) > 0"
+          for: 2m
+          labels:
+            severity: critical
+            scenario: "09"
+          annotations:
+            summary: "Ingress 502/503: 백엔드 연결 실패"
+            description: "Ingress에서 502/503 응답이 발생하고 있습니다. Service 포트와 엔드포인트를 확인하세요."
+        - alert: K2PodEvicted
+          expr: "kube_pod_status_reason{namespace=\"k2-lab\",reason=\"Evicted\"} == 1"
+          for: 2m
+          labels:
+            severity: warning
+            scenario: "10"
+          annotations:
+            summary: "Evicted: 노드 압박(디스크/메모리)으로 Pod 축출"
+            description: "Pod가 축출(Evicted)되었습니다. 노드 압박 조건과 ephemeral-storage를 확인하세요."

@@ -1,0 +1,61 @@
+{
+  "id": "10",
+  "slug": "evicted-node-pressure",
+  "title": "Evicted: 노드 압박(디스크/메모리)으로 Pod 축출",
+  "severity": "medium",
+  "category": "Node",
+  "status": "Evicted",
+  "symptom": "Pod가 Failed/Evicted 상태로 남고 STATUS에 Evicted가 표시된다. Events에 ephemeral-storage 초과 또는 노드 DiskPressure/MemoryPressure 메시지가 나타난다.",
+  "reproduce": [
+    "kubectl apply -f broken.yaml",
+    "kubectl -n k2-lab get pods -w"
+  ],
+  "diagnose": [
+    {
+      "step": "Evicted Pod 목록 확인",
+      "command": "kubectl -n k2-lab get pods --field-selector=status.phase=Failed",
+      "look": "STATUS Evicted인 Pod와 개수를 확인한다. Evicted Pod는 삭제 전까지 남는다."
+    },
+    {
+      "step": "축출 사유 확인",
+      "command": "kubectl -n k2-lab describe pod <evicted-pod>",
+      "look": "Message의 'Pod ephemeral local storage usage exceeds the total limit' 또는 'The node was low on resource: memory/ephemeral-storage'를 확인한다."
+    },
+    {
+      "step": "노드 압박 조건 확인",
+      "command": "kubectl describe node <node> | grep -E 'Pressure|Taints'",
+      "look": "DiskPressure/MemoryPressure/PIDPressure가 True인지, node.kubernetes.io/disk-pressure taint가 있는지 확인한다."
+    },
+    {
+      "step": "노드 디스크·메모리 사용량 확인",
+      "command": "ssh <node> 'df -h /var/lib/kubelet /var/lib/containerd; free -m'",
+      "look": "kubelet/containerd 파티션 사용률이 eviction 임계값(기본 imagefs.available<15%, nodefs.available<10%)에 근접했는지 본다."
+    },
+    {
+      "step": "Pod의 ephemeral-storage 설정 확인",
+      "command": "kubectl -n k2-lab get deploy evict-demo -o jsonpath='{.spec.template.spec.containers[0].resources}'",
+      "look": "limits.ephemeral-storage가 실제 기록량(emptyDir·로그·쓰기 레이어)보다 작은지 확인한다."
+    },
+    {
+      "step": "kubelet 축출 로그 확인",
+      "command": "ssh <node> 'sudo journalctl -u kubelet | grep -i evict'",
+      "look": "eviction manager의 축출 대상 선정 이유와 임계값 위반 시각을 확인한다."
+    }
+  ],
+  "rootCause": "Pod가 emptyDir에 약 200MiB를 기록해 limits.ephemeral-storage(50Mi)를 초과하여 kubelet이 Pod를 축출(Evicted)했다. 노드 전체 압박(DiskPressure/MemoryPressure)이 임계값을 넘을 때도 QoS가 낮은(BestEffort/Burstable) Pod부터 축출된다.",
+  "fix": [
+    "ephemeral-storage requests/limits를 실사용량에 맞게 상향하고 불필요한 로컬 기록을 줄인다(fixed.yaml).",
+    "노드 압박이 원인이면 사용하지 않는 이미지·로그를 정리하고(crictl rmi --prune) 디스크를 확장한다.",
+    "남아 있는 Evicted Pod를 kubectl -n k2-lab delete pod --field-selector=status.phase=Failed 로 정리한다."
+  ],
+  "prevent": [
+    "requests=limits로 Guaranteed QoS를 부여해 중요 워크로드의 축출 우선순위를 낮춘다.",
+    "로그는 stdout으로 내보내고 대용량 데이터는 PV를 사용한다.",
+    "노드 디스크 사용률 알림과 kubelet eviction 임계값 튜닝, 이미지 GC를 운영한다."
+  ],
+  "alert": {
+    "name": "K2PodEvicted",
+    "expr": "kube_pod_status_reason{namespace=\"k2-lab\",reason=\"Evicted\"} == 1"
+  },
+  "lokiQuery": "{job=\"systemd-journal\", unit=\"kubelet.service\"} |~ \"(?i)evict|DiskPressure|MemoryPressure|ephemeral\""
+}

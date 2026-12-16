@@ -1,0 +1,31 @@
+# envsubst 로 env.sh 값을 치환해서 사용한다 (20-kubeadm-init.sh 가 수행).
+# 치환 대상: K8S_VERSION, K8S_IMAGE_REPO, CP_IP, POD_CIDR, SERVICE_CIDR, CLUSTER_NAME, CONTROL_PLANE_ENDPOINT
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: "${CP_IP}"
+  bindPort: 6443
+nodeRegistration:
+  criSocket: unix:///run/containerd/containerd.sock
+  name: cp1
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: "${CLUSTER_NAME}"
+kubernetesVersion: "${K8S_VERSION}"
+# 핵심: 모든 컨트롤플레인 이미지를 사설 레지스트리에서 받는다.
+#   -> harbor.local/k8s/kube-apiserver, .../etcd, .../coredns/coredns, .../pause
+imageRepository: "${K8S_IMAGE_REPO}"
+controlPlaneEndpoint: "${CONTROL_PLANE_ENDPOINT}"
+networking:
+  podSubnet: "${POD_CIDR}"
+  serviceSubnet: "${SERVICE_CIDR}"
+  dnsDomain: cluster.local
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+---
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: iptables

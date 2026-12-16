@@ -1,0 +1,38 @@
+# K-2 10 evicted-node-pressure (broken)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evict-demo
+  namespace: k2-lab
+  labels:
+    app: evict-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: evict-demo
+  template:
+    metadata:
+      labels:
+        app: evict-demo
+    spec:
+      volumes:
+        - name: scratch
+          emptyDir: {}
+      containers:
+        - name: app
+          image: harbor.local/library/busybox:1.36
+          command: ["sh", "-c", "dd if=/dev/zero of=/data/fill bs=1M count=200; sleep 3600"]
+          resources:
+            requests:
+              ephemeral-storage: 10Mi
+            limits:
+              ephemeral-storage: 50Mi
+          volumeMounts:
+            - name: scratch
+              mountPath: /data

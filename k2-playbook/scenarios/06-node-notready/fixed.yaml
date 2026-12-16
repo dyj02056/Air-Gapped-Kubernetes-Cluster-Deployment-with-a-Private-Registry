@@ -1,0 +1,42 @@
+# K-2 06 node-notready (fixed)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-demo
+  namespace: k2-lab
+  labels:
+    app: node-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-demo
+  template:
+    metadata:
+      labels:
+        app: node-demo
+    spec:
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: node-demo
+      containers:
+        - name: web
+          image: harbor.local/library/nginx:1.27

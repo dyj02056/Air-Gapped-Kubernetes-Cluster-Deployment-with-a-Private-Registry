@@ -1,0 +1,56 @@
+{
+  "id": "01",
+  "slug": "crashloopbackoff",
+  "title": "CrashLoopBackOff: 컨테이너가 반복해서 종료됨",
+  "severity": "high",
+  "category": "Pod",
+  "status": "CrashLoopBackOff",
+  "symptom": "Pod가 Running과 Error를 오가며 RESTARTS 값이 계속 증가하고, STATUS가 CrashLoopBackOff로 표시된다. 재시작 간격은 10초부터 최대 5분까지 지수적으로 늘어난다.",
+  "reproduce": [
+    "kubectl apply -f broken.yaml",
+    "kubectl -n k2-lab get pods -w"
+  ],
+  "diagnose": [
+    {
+      "step": "Pod 상태·재시작 횟수 확인",
+      "command": "kubectl -n k2-lab get pods -o wide",
+      "look": "STATUS가 CrashLoopBackOff인지, RESTARTS가 증가하는지, 어느 노드에서 실행되는지 확인한다."
+    },
+    {
+      "step": "describe로 종료 사유 확인",
+      "command": "kubectl -n k2-lab describe pod -l app=crash-demo",
+      "look": "Last State: Terminated의 Reason(Error/OOMKilled)과 Exit Code, Events의 BackOff 메시지를 본다. Exit Code 1은 애플리케이션 오류, 137은 SIGKILL(OOM 가능)이다."
+    },
+    {
+      "step": "직전 컨테이너 로그 확인",
+      "command": "kubectl -n k2-lab logs deploy/crash-demo --previous",
+      "look": "재시작 전 컨테이너의 마지막 로그에서 예외 메시지·설정 누락·연결 실패 원인을 찾는다. 현재 컨테이너 로그는 비어 있을 수 있어 --previous가 핵심이다."
+    },
+    {
+      "step": "실행 명령·환경변수 점검",
+      "command": "kubectl -n k2-lab get deploy crash-demo -o jsonpath='{.spec.template.spec.containers[0].command}'",
+      "look": "command/args가 올바른지, 프로세스가 포그라운드로 유지되는지(즉시 종료되는 명령인지) 확인한다."
+    },
+    {
+      "step": "Liveness 프로브 영향 확인",
+      "command": "kubectl -n k2-lab get pod -l app=crash-demo -o jsonpath='{.items[0].spec.containers[0].livenessProbe}'",
+      "look": "liveness 실패로 kubelet이 컨테이너를 죽이고 있는지 확인한다. 프로브가 없는데도 종료되면 프로세스 자체 종료가 원인이다."
+    }
+  ],
+  "rootCause": "컨테이너의 메인 프로세스가 비정상 종료 코드(예: exit 1)로 즉시 끝난다. restartPolicy: Always 때문에 kubelet이 계속 재시작하며, 재시작 실패가 누적되어 백오프(10s→20s→…→5m)가 적용된다.",
+  "fix": [
+    "로그(--previous)에서 확인한 원인을 수정한다(잘못된 command/args, 누락된 설정, 의존 서비스 주소 오류 등).",
+    "kubectl apply -f fixed.yaml 로 수정된 매니페스트를 적용한다.",
+    "kubectl -n k2-lab rollout status deploy/crash-demo 로 정상 기동을 확인한다."
+  ],
+  "prevent": [
+    "배포 전 로컬/스테이징에서 컨테이너를 단독 실행해 종료 코드를 검증한다.",
+    "startupProbe를 설정해 기동 단계의 실패를 liveness와 분리한다.",
+    "알림(K2CrashLoopBackOff)과 로그 수집(Loki)을 연결해 원인 로그를 즉시 조회할 수 있게 한다."
+  ],
+  "alert": {
+    "name": "K2CrashLoopBackOff",
+    "expr": "kube_pod_container_status_waiting_reason{namespace=\"k2-lab\",reason=\"CrashLoopBackOff\"} == 1"
+  },
+  "lokiQuery": "{namespace=\"k2-lab\", app=\"crash-demo\"} |~ \"(?i)error|fatal|panic|exit\""
+}

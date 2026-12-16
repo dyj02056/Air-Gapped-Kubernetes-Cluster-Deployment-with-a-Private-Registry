@@ -40,5 +40,5 @@ scenario.json·매니페스트 → `next build` 중 fs 로더 → validate(실�
 | 실동작 검증 불가 | 05-test-report에 명시 |
 
 ## 6. 네트워크 계획 (예시, env.sh로 변수화)
-노드 대역 10.10.0.0/24: bastion .10, cp1 .11, w1 .12, w2 .13, reg1(Harbor, harbor.local) .20. MetalLB 풀 10.10.0.200–220, ingress VIP .200. Pod 192.168.0.0/16, Service 10.96.0.0/12.
+노드 대역 10.10.10.0/24 (구현값은 k1-airgap/env.sh): cp1 .11, w1 .12, w2 .13, Harbor(harbor.local) .5. MetalLB 풀 10.10.10.200–220. Pod 10.244.0.0/16, Service 10.96.0.0/12.
 포트: 6443(apiserver), 2379-2380(etcd), 10250(kubelet), 10257/10259, 30000-32767(NodePort), 179/TCP·4789/UDP(Calico), 7946(MetalLB), 80/443(ingress), 443(Harbor).

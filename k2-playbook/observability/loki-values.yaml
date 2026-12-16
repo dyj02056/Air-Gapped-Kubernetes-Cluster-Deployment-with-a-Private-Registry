@@ -1,0 +1,53 @@
+# helm upgrade --install loki grafana/loki -n monitoring -f loki-values.yaml
+# 단일 바이너리(SingleBinary) + 파일시스템 저장소: 교육/소규모 폐쇄망용
+# 로그 수집기(Promtail 또는 Grafana Alloy)는 별도 차트로 설치하고 client URL을
+# http://loki.monitoring.svc:3100/loki/api/v1/push 로 지정한다.
+# kubelet/containerd 로그 쿼리는 노드 journal 수집(job="systemd-journal")이 필요하다.
+global:
+  image:
+    registry: harbor.local
+
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  limits_config:
+    retention_period: 168h
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: manual   # 환경에 맞게 변경
+
+# 객체 스토리지 불필요
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+test:
+  enabled: false
+lokiCanary:
+  enabled: false
+gateway:
+  enabled: false

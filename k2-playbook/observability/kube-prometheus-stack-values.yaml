@@ -1,0 +1,58 @@
+# helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#   -n monitoring --create-namespace -f kube-prometheus-stack-values.yaml
+# 폐쇄망: 모든 이미지는 Harbor(harbor.local) 미러에서 가져온다. (경로는 반입한 이미지에 맞게 조정)
+global:
+  imageRegistry: harbor.local
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # release 라벨이 없는 PrometheusRule/ServiceMonitor도 수집
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: manual   # 환경에 맞는 StorageClass로 변경
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    # monitoring 외 네임스페이스(k2-lab) 알림도 AlertmanagerConfig로 라우팅
+    alertmanagerConfigMatcherStrategy:
+      type: None
+    alertmanagerConfigSelector: {}
+    alertmanagerConfigNamespaceSelector: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+grafana:
+  adminPassword: change-me-on-install   # 설치 시 변경
+  persistence:
+    enabled: false
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc:3100
+      isDefault: false
+
+kube-state-metrics:
+  # 알림 규칙이 사용하는 kube_pod_status_reason 등 메트릭 수집
+  metricLabelsAllowlist:
+    - pods=[app]
+
+nodeExporter:
+  enabled: true

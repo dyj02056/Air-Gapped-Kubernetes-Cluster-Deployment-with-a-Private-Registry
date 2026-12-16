@@ -9,7 +9,7 @@ export const metadata = { title: 'K-1 폐쇄망 구축 | AirGap K8s' };
 
 export default function K1() {
   const images = fs.readFileSync(path.resolve(process.cwd(), '..', 'k1-airgap', 'bundle', 'images.txt'), 'utf8')
-    .split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+    .split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/)[0]);
   return (
     <div className="space-y-10">
       <header><h1 className="text-3xl font-extrabold">K-1 폐쇄망 클러스터 구축</h1>

@@ -1,0 +1,71 @@
+# [대안 경로] 클러스터 안에 Harbor 를 Helm 으로 설치할 때 (기본 경로는 bundle/04-harbor-host.sh 의 docker-compose).
+# 부트스트랩 주의: 이 Harbor 의 이미지는 Harbor 자신에게서 받을 수 없다.
+#   -> 각 노드에서 `ctr -n k8s.io images import` 로 goharbor/* tar 를 먼저 import (imagePullPolicy: IfNotPresent).
+# 설치:
+#   helm install harbor $BUNDLE_DIR/charts/harbor-<ver>.tgz -n harbor --create-namespace -f harbor-values.yaml \
+#     --set externalURL="${HARBOR_SCHEME}://${HARBOR_HOST}" --set harborAdminPassword="$HARBOR_PASSWORD"
+# (externalURL / 비밀번호는 파일에 쓰지 않고 --set 으로 전달: 시크릿 비커밋)
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-tls        # kubectl -n harbor create secret tls harbor-tls --cert=... --key=...
+  ingress:
+    hosts:
+      core: harbor.local
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+imagePullPolicy: IfNotPresent
+# 외부 DB/Redis/오브젝트스토리지 사용 안 함 (내장 사용)
+database:
+  type: internal
+  internal:
+    image:
+      repository: harbor.local/goharbor/harbor-db
+      tag: v2.13.2
+redis:
+  type: internal
+  internal:
+    image:
+      repository: harbor.local/goharbor/redis-photon
+      tag: v2.13.2
+core:
+  image:
+    repository: harbor.local/goharbor/harbor-core
+    tag: v2.13.2
+portal:
+  image:
+    repository: harbor.local/goharbor/harbor-portal
+    tag: v2.13.2
+jobservice:
+  image:
+    repository: harbor.local/goharbor/harbor-jobservice
+    tag: v2.13.2
+registry:
+  registry:
+    image:
+      repository: harbor.local/goharbor/registry-photon
+      tag: v2.13.2
+  controller:
+    image:
+      repository: harbor.local/goharbor/harbor-registryctl
+      tag: v2.13.2
+nginx:
+  image:
+    repository: harbor.local/goharbor/nginx-photon
+    tag: v2.13.2
+exporter:
+  image:
+    repository: harbor.local/goharbor/harbor-exporter
+    tag: v2.13.2
+trivy:
+  enabled: false        # 취약점 DB 는 인터넷이 필요하므로 폐쇄망에서는 비활성
+metrics:
+  enabled: false
+# 데모: 영속 볼륨 없음(emptyDir) -> 재기동 시 데이터 소실. 운영은 StorageClass 준비 후 true.
+persistence:
+  enabled: false

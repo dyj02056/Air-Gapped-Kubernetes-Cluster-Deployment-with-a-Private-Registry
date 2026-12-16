@@ -1,0 +1,68 @@
+# 검증용 샘플: Harbor 이미지 -> Deployment -> Service -> Ingress(ingress-nginx, MetalLB VIP)
+# 확인: Host 헤더 sample.local 로 MetalLB EXTERNAL-IP 의 80 포트에 요청 (RUNBOOK 7단계)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sample
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-web
+  namespace: sample
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-web
+  template:
+    metadata:
+      labels:
+        app: sample-web
+    spec:
+      containers:
+        - name: nginx
+          image: harbor.local/library/nginx:1.29-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-web
+  namespace: sample
+spec:
+  selector:
+    app: sample-web
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sample-web
+  namespace: sample
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: sample.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sample-web
+                port:
+                  number: 80

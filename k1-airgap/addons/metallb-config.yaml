@@ -1,0 +1,20 @@
+# metallb 설치 후 적용:  envsubst < metallb-config.yaml | kubectl apply -f -
+# METALLB_POOL 은 env.sh (예: 10.10.10.200-10.10.10.220). 노드와 같은 L2 대역에서 미사용 IP 여야 한다.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: airgap-pool
+  namespace: metallb-system
+spec:
+  addresses:
+    - "${METALLB_POOL}"
+  autoAssign: true
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: airgap-l2
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - airgap-pool

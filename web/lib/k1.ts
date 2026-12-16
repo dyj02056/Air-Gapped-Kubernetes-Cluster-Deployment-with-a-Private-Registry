@@ -11,9 +11,9 @@ export const IMPORT_FLOW: FlowStep[] = [
 ];
 
 export const NODES = [
-  { name: 'cp1', role: 'control-plane', ip: '10.10.0.11' },
-  { name: 'w1', role: 'worker', ip: '10.10.0.12' },
-  { name: 'w2', role: 'worker', ip: '10.10.0.13' },
+  { name: 'cp1', role: 'control-plane', ip: '10.10.10.11' },
+  { name: 'w1', role: 'worker', ip: '10.10.10.12' },
+  { name: 'w2', role: 'worker', ip: '10.10.10.13' },
 ];
-export const HARBOR = { host: 'harbor.local', ip: '10.10.0.20' };
-export const METALLB_POOL = '10.10.0.240-10.10.0.250';
+export const HARBOR = { host: 'harbor.local', ip: '10.10.10.5' };
+export const METALLB_POOL = '10.10.10.200-10.10.10.220';

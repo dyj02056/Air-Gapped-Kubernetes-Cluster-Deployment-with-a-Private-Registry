@@ -1,0 +1,27 @@
+# K-2 01 crashloopbackoff (fixed)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crash-demo
+  namespace: k2-lab
+  labels:
+    app: crash-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crash-demo
+  template:
+    metadata:
+      labels:
+        app: crash-demo
+    spec:
+      containers:
+        - name: app
+          image: harbor.local/library/busybox:1.36
+          command: ["sh", "-c", "echo 'app starting'; sleep 3600"]

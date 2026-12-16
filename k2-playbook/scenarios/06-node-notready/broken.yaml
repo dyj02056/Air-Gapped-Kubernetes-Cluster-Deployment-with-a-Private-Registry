@@ -1,0 +1,28 @@
+# K-2 06 node-notready (broken)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k2-lab
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-demo
+  namespace: k2-lab
+  labels:
+    app: node-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-demo
+  template:
+    metadata:
+      labels:
+        app: node-demo
+    spec:
+      nodeSelector:
+        k2-lab/target: notready-test
+      containers:
+        - name: web
+          image: harbor.local/library/nginx:1.27
