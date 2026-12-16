@@ -5,7 +5,7 @@
   "severity": "high",
   "category": "Pod",
   "status": "ImagePullBackOff",
-  "symptom": "Pod가 ContainerCreating 이후 ErrImagePull, 이어서 ImagePullBackOff 상태로 멈춘다. 폐쇄망에서는 Harbor에 이미지가 없거나 태그가 다를 때 자주 발생한다.",
+  "symptom": "ErrImagePull 후 ImagePullBackOff에서 멈춘다.",
   "reproduce": [
     "kubectl apply -f broken.yaml",
     "kubectl -n k2-lab get pods -w"
@@ -14,44 +14,44 @@
     {
       "step": "Pod 상태 확인",
       "command": "kubectl -n k2-lab get pods",
-      "look": "STATUS가 ErrImagePull 또는 ImagePullBackOff인지 확인한다."
+      "look": "ErrImagePull/ImagePullBackOff 확인"
     },
     {
       "step": "Events에서 pull 오류 메시지 확인",
       "command": "kubectl -n k2-lab describe pod -l app=pull-demo",
-      "look": "Events의 'Failed to pull image' 메시지에서 not found(태그/이름 오류), unauthorized(인증 오류), x509/no such host(TLS·DNS 오류)를 구분한다."
+      "look": "not found·unauthorized·x509 구분"
     },
     {
       "step": "사용 중인 이미지 참조 확인",
       "command": "kubectl -n k2-lab get deploy pull-demo -o jsonpath='{.spec.template.spec.containers[0].image}'",
-      "look": "레지스트리 주소(harbor.local), 프로젝트, 이미지 이름, 태그 오타를 확인한다."
+      "look": "주소·프로젝트·이미지·태그 오타 확인"
     },
     {
       "step": "Harbor에 이미지가 존재하는지 확인",
       "command": "curl -k -s https://harbor.local/v2/library/nginx/tags/list",
-      "look": "요청한 태그가 tags 목록에 있는지 본다. 없으면 반입(load)·push 누락이다."
+      "look": "Harbor 태그 목록에 있는지 확인"
     },
     {
       "step": "노드에서 containerd 직접 pull 시험",
       "command": "sudo crictl pull harbor.local/library/nginx:1.27",
-      "look": "노드의 containerd mirror/hosts.toml, 인증서(CA) 신뢰, DNS(/etc/hosts) 설정 문제인지 노드 단에서 재현한다."
+      "look": "노드의 mirror·CA·DNS 설정 확인"
     },
     {
       "step": "imagePullSecrets 확인",
       "command": "kubectl -n k2-lab get sa default -o yaml; kubectl -n k2-lab get secret",
-      "look": "private 프로젝트라면 docker-registry Secret이 존재하고 Pod/ServiceAccount에 연결되어 있는지 확인한다."
+      "look": "private이면 Secret 연결 확인"
     }
   ],
-  "rootCause": "Pod가 참조한 이미지 태그가 Harbor에 존재하지 않는다(폐쇄망 반입 누락 또는 태그 오타). kubelet은 pull 실패 시 ErrImagePull을 기록하고 백오프 간격을 늘려 재시도하며 ImagePullBackOff로 표시한다.",
+  "rootCause": "Harbor에 없는 태그를 참조했다(반입 누락·오타).",
   "fix": [
-    "올바른 태그로 매니페스트를 수정하거나, 누락된 이미지를 반입 호스트에서 docker load 후 Harbor에 push한다.",
-    "kubectl apply -f fixed.yaml 로 적용한다.",
-    "인증 문제라면 kubectl create secret docker-registry 후 imagePullSecrets를 연결한다."
+    "올바른 태그로 수정하거나 누락 이미지를 반입·push",
+    "kubectl apply -f fixed.yaml",
+    "인증 문제면 imagePullSecrets 연결"
   ],
   "prevent": [
-    "반입 목록(이미지 리스트)과 매니페스트의 이미지를 CI에서 대조 검증한다.",
-    "latest 태그 대신 고정 태그(또는 digest)를 사용한다.",
-    "신규 배포 전 crictl pull 로 노드에서 사전 검증한다."
+    "반입 목록과 매니페스트를 CI에서 대조",
+    "latest 대신 고정 태그·digest",
+    "배포 전 crictl pull 검증"
   ],
   "alert": {
     "name": "K2ImagePullBackOff",

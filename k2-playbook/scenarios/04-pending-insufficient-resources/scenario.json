@@ -5,7 +5,7 @@
   "severity": "medium",
   "category": "Resource",
   "status": "Pending",
-  "symptom": "Pod가 Pending에서 진행되지 않고 NODE가 <none>이다. Events에 FailedScheduling과 Insufficient cpu/memory 메시지가 나타난다.",
+  "symptom": "Pending이고 NODE가 <none>, FailedScheduling이 보인다.",
   "reproduce": [
     "kubectl apply -f broken.yaml",
     "kubectl -n k2-lab get pods"
@@ -14,39 +14,39 @@
     {
       "step": "Pending Pod 확인",
       "command": "kubectl -n k2-lab get pods -o wide",
-      "look": "STATUS가 Pending이고 NODE가 <none>인지 확인한다(스케줄러가 배치하지 못한 상태)."
+      "look": "Pending, NODE <none> 확인"
     },
     {
       "step": "스케줄 실패 사유 확인",
       "command": "kubectl -n k2-lab describe pod -l app=pending-demo",
-      "look": "Events의 FailedScheduling 메시지에서 '0/3 nodes are available: Insufficient memory' 등 부족 자원과 taint/affinity 불일치 노드 수를 읽는다."
+      "look": "Events의 Insufficient cpu/memory 읽기"
     },
     {
       "step": "요청 리소스 확인",
       "command": "kubectl -n k2-lab get deploy pending-demo -o jsonpath='{.spec.template.spec.containers[0].resources}'",
-      "look": "requests가 노드 allocatable보다 큰지 확인한다."
+      "look": "requests > allocatable 확인"
     },
     {
       "step": "노드 allocatable·할당량 확인",
       "command": "kubectl describe nodes | grep -A8 'Allocated resources'",
-      "look": "노드별 requests 합계가 allocatable에 근접한지 본다. 실사용량(top)이 아닌 requests 합이 스케줄 기준이다."
+      "look": "노드별 requests 합 확인(실사용 아님)"
     },
     {
       "step": "실사용량 비교",
       "command": "kubectl top nodes",
-      "look": "requests는 가득 찼지만 실사용은 낮다면 과다 요청(over-request)이 원인이다."
+      "look": "요청만 크고 사용은 낮으면 과다 요청"
     }
   ],
-  "rootCause": "Pod의 resources.requests(메모리 1000Gi)가 어떤 노드의 allocatable도 초과하여 스케줄러가 배치 가능한 노드를 찾지 못한다. 스케줄링은 실제 사용량이 아니라 requests 합계를 기준으로 한다.",
+  "rootCause": "requests(1000Gi)가 어느 노드 allocatable보다 커서 배치할 노드가 없다.",
   "fix": [
-    "requests를 실사용량 기준으로 낮춘다(fixed.yaml).",
-    "자원이 실제로 부족하면 노드를 추가하거나 불필요한 워크로드를 정리한다.",
-    "kubectl apply -f fixed.yaml 후 Pod가 스케줄되는지 확인한다."
+    "requests를 실사용 기준으로 낮춤",
+    "부족하면 노드 추가·정리",
+    "kubectl apply -f fixed.yaml"
   ],
   "prevent": [
-    "LimitRange/ResourceQuota로 비정상적으로 큰 요청을 차단한다.",
-    "노드 allocatable 대비 requests 합계 비율을 모니터링한다.",
-    "Cluster Autoscaler 또는 용량 계획 주기를 운영한다."
+    "LimitRange/ResourceQuota로 과대 요청 차단",
+    "allocatable 대비 requests 비율 모니터링",
+    "용량 계획·Autoscaler 운영"
   ],
   "alert": {
     "name": "K2PodUnschedulable",

@@ -5,7 +5,7 @@
   "severity": "high",
   "category": "Resource",
   "status": "OOMKilled",
-  "symptom": "컨테이너가 반복 종료되며 Last State에 Reason: OOMKilled, Exit Code 137이 기록된다. 반복되면 CrashLoopBackOff로 전환된다.",
+  "symptom": "Last State가 OOMKilled(137)이고 재시작이 반복된다.",
   "reproduce": [
     "kubectl apply -f broken.yaml",
     "kubectl -n k2-lab get pods -w"
@@ -14,39 +14,39 @@
     {
       "step": "Pod 재시작 상태 확인",
       "command": "kubectl -n k2-lab get pods",
-      "look": "RESTARTS 증가와 STATUS(OOMKilled 또는 CrashLoopBackOff)를 확인한다."
+      "look": "RESTARTS와 OOMKilled 확인"
     },
     {
       "step": "종료 사유 확인",
       "command": "kubectl -n k2-lab describe pod -l app=oom-demo",
-      "look": "Last State: Terminated, Reason: OOMKilled, Exit Code: 137 여부와 Limits/Requests의 memory 값을 확인한다."
+      "look": "Reason·Exit 137·memory limit 확인"
     },
     {
       "step": "메모리 한도 설정 확인",
       "command": "kubectl -n k2-lab get deploy oom-demo -o jsonpath='{.spec.template.spec.containers[0].resources}'",
-      "look": "limits.memory가 실제 사용량 대비 너무 작은지 확인한다."
+      "look": "limit이 너무 작은지 확인"
     },
     {
       "step": "실사용량 측정",
       "command": "kubectl top pod -n k2-lab --containers",
-      "look": "metrics-server 기준 working set이 limit에 근접하는지 확인한다. 즉시 죽는 Pod는 Prometheus의 container_memory_working_set_bytes로 추세를 본다."
+      "look": "working set이 limit에 근접하는지 확인"
     },
     {
       "step": "노드 단 커널 OOM 로그 확인",
       "command": "ssh <node> 'sudo dmesg -T | grep -i -E \"oom|killed process\"'",
-      "look": "cgroup 한도 초과(Memory cgroup out of memory)인지, 노드 전체 메모리 부족인지 구분한다."
+      "look": "cgroup 초과인지 노드 부족인지 구분"
     }
   ],
-  "rootCause": "컨테이너 메모리 사용량이 resources.limits.memory(64Mi)를 초과하여 커널 OOM killer가 프로세스를 SIGKILL(137)로 종료했다. 한도가 워크로드 실사용량보다 작게 설정되었거나 메모리 누수가 있다.",
+  "rootCause": "메모리 사용량이 limits.memory(64Mi)를 넘어 커널이 SIGKILL했다.",
   "fix": [
-    "실사용량 측정값(피크의 약 1.2~1.5배)을 기준으로 limits.memory를 상향한다.",
-    "누수가 원인이면 애플리케이션을 수정하고 힙 설정(예: JVM -Xmx)을 컨테이너 한도 이내로 맞춘다.",
-    "kubectl apply -f fixed.yaml 로 적용한다."
+    "실사용 피크의 1.2~1.5배로 limits 상향",
+    "누수·JVM 힙을 한도 안으로 조정",
+    "kubectl apply -f fixed.yaml"
   ],
   "prevent": [
-    "requests/limits를 부하 테스트 결과로 산정하고 LimitRange/ResourceQuota로 기본값을 강제한다.",
-    "container_memory_working_set_bytes / limit 비율 알림을 설정한다.",
-    "VPA(권장값 모드)로 적정 리소스를 주기적으로 점검한다."
+    "부하 테스트로 requests/limits 산정",
+    "working_set/limit 비율 알림",
+    "VPA 권장값 주기 점검"
   ],
   "alert": {
     "name": "K2OOMKilled",

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/icon.svg" width="128" height="128" alt="Air-Gapped K8s 아이콘">
+</p>
+
 # Air-Gapped K8s 구축 · 장애 10종 플레이북
 
 > 외부망 없는 **폐쇄망**에서 쿠버네티스를 구축(K-1)하고, 현장에서 자주 만나는 **장애 10종**을 같은 순서로 진단(K-2)하도록 돕는 실행 가능한 산출물 + 교육용 대시보드.

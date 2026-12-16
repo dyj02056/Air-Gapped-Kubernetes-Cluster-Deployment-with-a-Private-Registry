@@ -5,7 +5,7 @@
   "severity": "high",
   "category": "Node",
   "status": "NotReady",
-  "symptom": "kubectl get nodes에서 워커 노드가 NotReady로 표시되고, 일정 시간 후 해당 노드의 Pod가 Terminating/Unknown 상태가 되어 다른 노드에서 재생성된다.",
+  "symptom": "워커가 NotReady가 되고 Pod가 다른 노드로 옮겨간다.",
   "reproduce": [
     "kubectl label node <worker> k2-lab/target=notready-test --overwrite",
     "kubectl apply -f broken.yaml",
@@ -16,46 +16,45 @@
     {
       "step": "노드 상태 확인",
       "command": "kubectl get nodes -o wide",
-      "look": "STATUS가 NotReady인 노드와 최근 전환 시점을 확인한다."
+      "look": "NotReady 노드와 전환 시각 확인"
     },
     {
       "step": "노드 Conditions·Events 확인",
       "command": "kubectl describe node <worker>",
-      "look": "Ready 조건의 Reason(KubeletNotReady/NodeStatusUnknown), 'Kubelet stopped posting node status' 메시지, MemoryPressure/DiskPressure/PIDPressure를 확인한다. Taint node.kubernetes.io/unreachable 여부도 본다."
+      "look": "Reason·Taint·Pressure 조건 확인"
     },
     {
       "step": "노드 도달 가능성 확인",
       "command": "ping -c 3 <worker-ip>; ssh <worker> 'uptime'",
-      "look": "네트워크 단절/노드 다운인지, 노드는 살아 있고 kubelet만 문제인지 구분한다."
+      "look": "노드 다운인지 kubelet만 문제인지 구분"
     },
     {
       "step": "kubelet 서비스 상태 확인",
       "command": "ssh <worker> 'sudo systemctl status kubelet'",
-      "look": "inactive(dead)/failed 여부와 최근 종료 사유를 확인한다."
+      "look": "kubelet 서비스 상태·종료 사유 확인"
     },
     {
       "step": "kubelet 로그 확인",
       "command": "ssh <worker> 'sudo journalctl -u kubelet -n 100 --no-pager'",
-      "look": "인증서 만료, containerd 연결 실패(CRI), 디스크 부족, swap 활성 오류 등 기동 실패 원인을 찾는다."
+      "look": "인증서·CRI·디스크·swap 원인 찾기"
     },
     {
       "step": "컨테이너 런타임 확인",
       "command": "ssh <worker> 'sudo systemctl status containerd; sudo crictl ps'",
-      "look": "containerd 정상 동작 여부와 컨테이너 목록 조회 가능 여부를 확인한다."
+      "look": "containerd 정상 여부 확인"
     }
   ],
-  "rootCause": "워커 노드의 kubelet 서비스가 중단되어 노드 상태 갱신(heartbeat/Lease)이 끊겼다. 컨트롤 플레인은 node-monitor-grace-period(기본 40초) 후 NotReady로 표시하고 unreachable taint를 부여하며, Pod는 tolerationSeconds(기본 300초) 후 축출된다.",
+  "rootCause": "kubelet이 멈춰 heartbeat가 끊기자 40초 뒤 NotReady, 300초 뒤 Pod 축출된다.",
   "fix": [
-    "원인을 확인한 뒤 ssh <worker> 'sudo systemctl restart kubelet' 으로 서비스를 재기동한다.",
-    "인증서 만료/런타임 장애 등 근본 원인(journalctl)을 해결한다.",
-    "복구 후 kubectl get nodes 로 Ready를 확인하고 kubectl label node <worker> k2-lab/target- 로 실습 라벨을 제거한다.",
-    "복구 불가 시 kubectl drain 후 노드를 재조인한다."
+    "journalctl로 원인 확인 후 kubelet 재시작",
+    "인증서·런타임 등 근본 원인 해결",
+    "Ready 확인 후 실습 라벨 제거, 불가 시 drain·재조인"
   ],
   "prevent": [
-    "kubelet 서비스를 systemd Restart=always로 유지하고 노드 메트릭(node-exporter)을 모니터링한다.",
-    "워크로드를 replicas 2 이상 + topologySpreadConstraints로 노드 분산한다.",
-    "tolerationSeconds를 조정해 장애 노드의 Pod를 더 빨리 재스케줄한다(fixed.yaml).",
-    "kubeadm 인증서 만료일을 주기적으로 점검한다(kubeadm certs check-expiration)."
+    "kubelet Restart=always, node-exporter 감시",
+    "replicas 2+ 와 topologySpread",
+    "tolerationSeconds 조정(fixed.yaml)",
+    "인증서 만료일 점검"
   ],
   "alert": {
     "name": "K2NodeNotReady",
