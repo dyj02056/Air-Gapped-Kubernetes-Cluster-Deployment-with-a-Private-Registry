@@ -6,6 +6,46 @@
 
 > 외부망 없는 **폐쇄망**에서 쿠버네티스를 구축(K-1)하고, 현장에서 자주 만나는 **장애 10종**을 같은 순서로 진단(K-2)하도록 돕는 실행 가능한 산출물 + 교육용 대시보드.
 
+## 기술 스택 · 오픈소스
+
+버전은 저장소 설정 기준이며(`web/package.json`, `k1-airgap/env.sh`), 인프라 버전은 반입 전 외부망에서 재확인이 필요합니다.
+
+### 인프라 (K-1 구축 · K-2 관측)
+
+| 구분 | 기술 | 버전(기본값) | 역할 | 라이선스 |
+|---|---|---|---|---|
+| 오케스트레이션 | [Kubernetes](https://kubernetes.io) (kubeadm) | v1.34.1 | 3노드 클러스터 구성 | Apache-2.0 |
+| 컨테이너 런타임 | [containerd](https://containerd.io) | OS 패키지 | CRI, Harbor mirror 설정 | Apache-2.0 |
+| CNI | [Calico](https://www.tigera.io/project-calico/) | v3.30.3 | Pod 네트워크 · NetworkPolicy | Apache-2.0 |
+| 로드밸런서 | [MetalLB](https://metallb.io) | v0.15.2 | L2 VIP 풀 할당 | Apache-2.0 |
+| Ingress | [ingress-nginx](https://kubernetes.github.io/ingress-nginx/) | v1.13.2 | 외부 HTTP(S) 진입점 | Apache-2.0 |
+| 사설 레지스트리 | [Harbor](https://goharbor.io) | v2.13.2 | 폐쇄망 이미지 저장소 | Apache-2.0 |
+| 메트릭 · 알림 | [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts) (Prometheus, Alertmanager, Grafana) | 차트 기본 | 장애 감지 · 알림 규칙 | Apache-2.0 (Grafana는 AGPL-3.0) |
+| 로그 | [Loki](https://grafana.com/oss/loki/) | 3.5.3 | LogQL 로그 조회 | AGPL-3.0 |
+| 패키지 관리 | [Helm](https://helm.sh) | OS 번들 | 차트 설치 | Apache-2.0 |
+
+### 대시보드 (web/)
+
+| 구분 | 기술 | 버전 | 역할 | 라이선스 |
+|---|---|---|---|---|
+| 프레임워크 | [Next.js](https://nextjs.org) | 16.5 | 정적 export(SSG) | MIT |
+| UI | [React](https://react.dev) | 19.3 | 컴포넌트 | MIT |
+| 언어 | [TypeScript](https://www.typescriptlang.org) | 5.9 | 타입 안정성 | Apache-2.0 |
+| 스타일 | [Tailwind CSS](https://tailwindcss.com) | 4.3 | 유틸리티 CSS · 다크모드 | MIT |
+| 데이터 파싱 | [yaml](https://github.com/eemeli/yaml) | 2.9 | 매니페스트 검증(테스트) | ISC |
+| 단위 테스트 | [Vitest](https://vitest.dev) + v8 coverage | 5.1 | 35개 테스트 · 커버리지 | MIT |
+| E2E 테스트 | [Playwright](https://playwright.dev) | 1.66 | 브라우저 · 모바일 레이아웃 검증 | Apache-2.0 |
+| 정적 서버 | [serve](https://github.com/vercel/serve) | 14.2 | E2E용 로컬 서버 | MIT |
+| 호스팅 | [Vercel](https://vercel.com) | - | 정적 사이트 배포 | 서비스 |
+
+### 개발 도구
+
+| 구분 | 기술 | 용도 |
+|---|---|---|
+| 스크립트 | Bash, `envsubst` | 폐쇄망 반입 · 노드 설정 자동화 |
+| 다이어그램 | 직접 작성한 SVG | 구성도 · 반입 흐름 · 진단 순서 |
+| AI 보조 | Claude Code | 설계 · 구현 · 검토 |
+
 ![대시보드 홈](docs/images/dashboard-home.png)
 
 | K-1 구축 | K-2 장애 10종 |
